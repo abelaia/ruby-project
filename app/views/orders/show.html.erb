@@ -1,0 +1,74 @@
+<% content_for :title, "Заказ ##{@order.id}" %>
+
+<div class="container py-5">
+  <div class="card">
+    <div class="card-header">
+      <h4 class="mb-0">Заказ #<%= @order.id %></h4>
+      <small class="text-muted">от <%= @order.created_at.strftime("%d.%m.%Y %H:%M") %></small>
+    </div>
+    
+    <div class="card-body">
+      <!-- Статус -->
+      <div class="alert alert-info">
+        <h5 class="alert-heading">Статус: 
+          <span class="badge bg-<%= @order.pending? ? 'warning' : 'success' %>">
+            <%= @order.status %>
+          </span>
+        </h5>
+      </div>
+      
+      <!-- Информация о заказе -->
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <h6>Контактная информация:</h6>
+          <p>Телефон: <%= @order.phone %></p>
+          <p>Адрес: <%= @order.address %></p>
+          <% if @order.comment.present? %>
+            <p>Комментарий: <%= @order.comment %></p>
+          <% end %>
+        </div>
+        
+        <div class="col-md-6">
+          <h6>Детали заказа:</h6>
+          <p>Товаров: <%= @order.total_items %> шт.</p>
+          <p>Общая сумма: <strong>₽<%= @order.total %></strong></p>
+        </div>
+      </div>
+      
+      <!-- Товары в заказе -->
+      <h5 class="mb-3">Товары в заказе:</h5>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th>Цена</th>
+              <th>Количество</th>
+              <th>Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @order.order_items.each do |item| %>
+              <tr>
+                <td><%= item.product.name %></td>
+                <td>₽<%= item.price %></td>
+                <td><%= item.quantity %></td>
+                <td>₽<%= item.subtotal %></td>
+              </tr>
+            <% end %>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="text-end"><strong>Итого:</strong></td>
+              <td><strong>₽<%= @order.total %></strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      
+      <div class="mt-4">
+        <%= link_to "← К списку заказов", orders_path, class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  </div>
+</div>

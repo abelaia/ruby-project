@@ -1,0 +1,28 @@
+Здравствуйте, <%= @user.email %>!
+
+Благодарим вас за заказ в Story Of Furn.
+
+ДЕТАЛИ ЗАКАЗА ##<%= @order.id %>
+----------------------------------------
+Дата: <%= @order.created_at.strftime("%d.%m.%Y %H:%M") %>
+Статус: <%= @order.status %>
+Телефон: <%= @order.phone %>
+Адрес: <%= @order.address %>
+
+<% if @order.comment.present? %>
+Комментарий: <%= @order.comment %>
+<% end %>
+
+ТОВАРЫ:
+----------------------------------------
+<% @order.order_items.each do |item| %>
+- <%= item.product.name %>
+  Цена: ₽<%= item.price %> × <%= item.quantity %> = ₽<%= item.subtotal %>
+<% end %>
+
+ИТОГО: ₽<%= @order.total %>
+
+Мы свяжемся с вами для подтверждения заказа.
+
+С уважением,
+Команда Story Of Furn

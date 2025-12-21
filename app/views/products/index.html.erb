@@ -1,0 +1,167 @@
+<% content_for :title, "Каталог товаров - Story Of Furn" %>
+
+<!-- Заголовок и фильтры -->
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h1 class="fw-bold mb-2">🛋️ Каталог мебели</h1>
+      <p class="text-muted">Найдено товаров: <%= @products.count %></p>
+    </div>
+    
+    <div class="dropdown">
+      <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-filter"></i> Фильтры
+      </button>
+      <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="?sort=price_asc">По цене (сначала дешевые)</a></li>
+        <li><a class="dropdown-item" href="?sort=price_desc">По цене (сначала дорогие)</a></li>
+        <li><a class="dropdown-item" href="?sort=newest">По новизне</a></li>
+        <li><a class="dropdown-item" href="?sort=popular">По популярности</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Категории -->
+  <% if @categories.present? %>
+    <div class="mb-5">
+      <h3 class="h5 mb-3">Категории</h3>
+      <div class="d-flex flex-wrap gap-2">
+        <%= link_to "Все", products_path, class: "btn btn-outline-primary" %>
+        <% @categories.each do |category| %>
+          <%= link_to category.name, products_path(category_id: category.id), 
+              class: "btn btn-outline-secondary" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Сетка товаров -->
+  <% if @products.any? %>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+      <% @products.each do |product| %>
+        <div class="col">
+          <div class="product-card card h-100 shadow-sm">
+            <!-- Изображение товара -->
+            <div class="position-relative">
+              <%= link_to product_path(product) do %>
+                <div class="card-img-top bg-light" style="height: 200px; overflow: hidden;">
+                  <%= image_tag product.display_image, 
+                      class: "w-100 h-100", 
+                      style: "object-fit: cover;",
+                      alt: product.name %>
+                </div>
+              <% end %>
+              
+              <!-- Бейдж наличия -->
+              <div class="position-absolute top-0 end-0 m-2">
+                <span class="badge <%= product.in_stock? ? 'bg-success' : 'bg-danger' %>">
+                  <%= product.in_stock? ? 'В наличии' : 'Нет в наличии' %>
+                </span>
+              </div>
+            </div>
+            
+            <!-- Информация о товаре -->
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">
+                <%= link_to product.name, product_path(product), class: "text-decoration-none text-dark" %>
+              </h5>
+              
+              <div class="mt-auto">
+                <!-- Категория -->
+                <div class="mb-2">
+                  <small class="text-muted">
+                    <i class="bi bi-tag"></i> <%= product.category.name %>
+                  </small>
+                </div>
+                
+                <!-- Цена и кнопка -->
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <span class="price fw-bold text-primary">
+                      <%= product.formatted_price %>
+                    </span>
+                    <% if product.stock_quantity > 0 %>
+                      <small class="text-muted d-block">
+                        Осталось: <%= product.stock_quantity %> шт.
+                      </small>
+                    <% end %>
+                  </div>
+                  
+                  <% if product.in_stock? %>
+                    <%= button_to add_item_cart_path(product),
+                        method: :post, 
+                        class: "btn btn-primary btn-sm",
+                        title: "Добавить в корзину",
+                        form: { class: "d-inline" } do %>
+                        <i class="bi bi-cart-plus"></i>
+                    <% end %>
+                    <% else %>
+                    <button class="btn btn-outline-secondary btn-sm" disabled>
+                        <i class="bi bi-cart-x"></i>
+                    </button>
+                    <% end %>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Быстрый просмотр кнопка -->
+            <div class="card-footer bg-transparent border-top-0 pt-0">
+              <%= link_to "Подробнее", product_path(product), class: "btn btn-outline-primary w-100" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    
+    <!-- Пагинация (потом добавим gem kaminari) -->
+    <div class="mt-5 text-center">
+      <nav aria-label="Навигация по страницам">
+        <ul class="pagination justify-content-center">
+          <li class="page-item disabled">
+            <a class="page-link" href="#" tabindex="-1">Назад</a>
+          </li>
+          <li class="page-item active"><a class="page-link" href="#">1</a></li>
+          <li class="page-item"><a class="page-link" href="#">2</a></li>
+          <li class="page-item"><a class="page-link" href="#">3</a></li>
+          <li class="page-item">
+            <a class="page-link" href="#">Вперед</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    
+  <% else %>
+    <!-- Если товаров нет -->
+    <div class="text-center py-5">
+      <div class="mb-4">
+        <i class="bi bi-box-seam display-1 text-muted"></i>
+      </div>
+      <h3 class="mb-3">Товары не найдены</h3>
+      <p class="text-muted mb-4">Попробуйте изменить параметры поиска</p>
+      <%= link_to "Сбросить фильтры", products_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>
+
+<!-- Информационный блок -->
+<div class="bg-light py-5 mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 text-center mb-4">
+        <i class="bi bi-truck display-6 text-primary mb-3"></i>
+        <h5>Бесплатная доставка</h5>
+        <p class="text-muted">При заказе от 20 000 ₽ по Москве</p>
+      </div>
+      <div class="col-md-4 text-center mb-4">
+        <i class="bi bi-shield-check display-6 text-success mb-3"></i>
+        <h5>Гарантия 3 года</h5>
+        <p class="text-muted">На всю продукцию в нашем магазине</p>
+      </div>
+      <div class="col-md-4 text-center mb-4">
+        <i class="bi bi-arrow-repeat display-6 text-warning mb-3"></i>
+        <h5>Возврат 14 дней</h5>
+        <p class="text-muted">Возврат товара в течение 14 дней</p>
+      </div>
+    </div>
+  </div>
+</div>

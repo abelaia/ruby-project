@@ -1,0 +1,78 @@
+<% content_for :title, "Оформление заказа" %>
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <h1 class="mb-4">📦 Оформление заказа</h1>
+      
+      <%= form_with model: @order, url: orders_path, local: true do |f| %>
+        <!-- Контактная информация -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Контактная информация</h5>
+            
+            <div class="mb-3">
+              <%= f.label :phone, "Телефон *", class: "form-label" %>
+              <%= f.text_field :phone, class: "form-control", required: true, placeholder: "+7 (999) 123-45-67" %>
+            </div>
+            
+            <div class="mb-3">
+              <%= f.label :address, "Адрес доставки *", class: "form-label" %>
+              <%= f.text_area :address, class: "form-control", required: true, rows: 3, placeholder: "Город, улица, дом, квартира" %>
+            </div>
+            
+            <div class="mb-3">
+              <%= f.label :comment, "Комментарий к заказу", class: "form-label" %>
+              <%= f.text_area :comment, class: "form-control", rows: 2, placeholder: "Дополнительные пожелания" %>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Кнопки -->
+        <div class="d-flex justify-content-between">
+          <%= link_to "← Вернуться в корзину", cart_path, class: "btn btn-outline-secondary" %>
+          <%= f.submit "Подтвердить заказ", class: "btn btn-success btn-lg" %>
+        </div>
+      <% end %>
+    </div>
+    
+    <div class="col-lg-4">
+      <!-- Итог заказа -->
+      <div class="card sticky-top" style="top: 80px;">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Ваш заказ</h5>
+          
+          <% if @cart.cart_items.any? %>
+            <div class="mb-3">
+              <% @cart.cart_items.each do |item| %>
+                <div class="d-flex justify-content-between mb-2">
+                  <span><%= item.product.name %> × <%= item.quantity %></span>
+                  <span>₽<%= item.product.price * item.quantity %></span>
+                </div>
+              <% end %>
+            </div>
+            
+            <hr>
+            
+            <div class="d-flex justify-content-between mb-2">
+              <span>Товары (<%= @cart.total_items %>)</span>
+              <span>₽<%= @cart.total_price %></span>
+            </div>
+            
+            <div class="d-flex justify-content-between mb-2">
+              <span>Доставка</span>
+              <span class="text-success">Бесплатно</span>
+            </div>
+            
+            <hr>
+            
+            <div class="d-flex justify-content-between fs-5 fw-bold">
+              <span>Итого</span>
+              <span>₽<%= @cart.total_price %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

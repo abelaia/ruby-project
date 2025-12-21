@@ -1,0 +1,72 @@
+<div class="container py-5">
+  <h1 class="mb-4">🛒 Корзина</h1>
+  
+  <% if @cart_items.empty? %>
+    <div class="text-center py-5">
+      <i class="bi bi-cart-x display-1 text-muted"></i>
+      <h3 class="mt-4">Корзина пуста</h3>
+      <%= link_to "Перейти в каталог", products_path, class: "btn btn-primary mt-3" %>
+    </div>
+  <% else %>
+    <!-- Таблица с товарами -->
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Товар</th>
+            <th>Цена</th>
+            <th>Количество</th>
+            <th>Сумма</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cart_items.each do |item| %>
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <%= image_tag item.product.display_image, class: "me-3", style: "width: 60px; height: 60px; object-fit: cover;" %>
+                  <div>
+                    <h6 class="mb-0"><%= item.product.name %></h6>
+                    <small class="text-muted"><%= item.product.sku %></small>
+                  </div>
+                </div>
+              </td>
+              <td><%= item.product.formatted_price %></td>
+              <td>
+                <!-- ИСПРАВЛЕННАЯ ФОРМА: update_quantity_cart_path вместо update_item_cart_path -->
+                <%= form_with url: update_quantity_cart_path(item), method: :patch, class: "d-flex align-items-center" do |f| %>
+                  <%= f.number_field :quantity, 
+                      value: item.quantity, 
+                      min: 1, 
+                      class: "form-control form-control-sm", 
+                      style: "width: 70px;" %>
+                  <%= f.submit "Обновить", class: "btn btn-sm btn-outline-primary ms-2" %>
+                <% end %>
+              </td>
+              <td><strong>₽<%= item.quantity * item.product.price.to_i %></strong></td>
+              <td>
+                <!-- Правильный путь: remove_item_cart_path -->
+                <%= button_to "×", remove_item_cart_path(item), 
+                    method: :delete, 
+                    class: "btn btn-sm btn-outline-danger",
+                    data: { confirm: "Удалить товар?" } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Итог -->
+    <div class="card mt-4">
+      <div class="card-body">
+        <h5 class="card-title">Итог заказа</h5>
+        <p>Товаров: <%= @cart.total_items %> шт.</p>
+        <h4>Общая сумма: ₽<%= @cart.total_price.to_i %></h4>
+        <%= link_to "Оформить заказ", new_order_path, class: "btn btn-success btn-lg w-100 mt-3" %>
+        <%= link_to "Продолжить покупки", products_path, class: "btn btn-outline-secondary w-100 mt-2" %>
+      </div>
+    </div>
+  <% end %>
+</div>
